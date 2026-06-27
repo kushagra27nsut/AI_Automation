@@ -1,5 +1,7 @@
 "use client";
 
+import Button from "@/components/ui/Button";
+
 export default function Hero() {
   return (
     <section id="hero" className="relative w-full min-h-[90vh] flex items-center justify-center overflow-hidden bg-[var(--background)] text-[var(--foreground)] transition-colors duration-200">
@@ -33,15 +35,8 @@ export default function Hero() {
 
         {/* CTA Buttons */}
         <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
-          
-          <button className="px-6 py-3 rounded-full bg-[var(--accent)] text-[var(--ocean)] font-semibold transition hover:-translate-y-0.5 hover:shadow-[0_16px_30px_rgba(255,201,1,0.28)]">
-            Get Started
-          </button>
-
-          <button className="px-6 py-3 rounded-full border border-[var(--surface-border)] bg-[var(--surface)] text-[var(--foreground)] transition hover:-translate-y-0.5 hover:bg-[var(--surface-strong)] hover:shadow-lg">
-            View Demo
-          </button>
-
+          <Button variant="primary">Get Started</Button>
+          <Button variant="secondary">View Demo</Button>
         </div>
 
         {/* Mini stats row */}
