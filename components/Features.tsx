@@ -27,6 +27,11 @@ export default function Features() {
 
   // Responsive detection (safe + lightweight)
   useEffect(() => {
+    if (typeof window.matchMedia !== "function") {
+      console.warn("[Features] matchMedia is not supported in this environment");
+      return;
+    }
+
     const mq = window.matchMedia("(max-width: 768px)");
 
     const handler = () => setIsMobile(mq.matches);

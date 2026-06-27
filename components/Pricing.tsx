@@ -20,15 +20,28 @@ const billingModes = ["monthly", "annual"] as const;
 type Currency = (typeof currencies)[number];
 type Billing = (typeof billingModes)[number];
 
+type PlanKey = keyof typeof pricingMatrix;
+
+function isPlanKey(key: string): key is PlanKey {
+  return key in pricingMatrix;
+}
+
 function calculatePrice(
-  plan: keyof typeof pricingMatrix,
+  plan: PlanKey,
   currency: Currency,
   billing: Billing
-) {
-  const base = pricingMatrix[plan].base;
-  const rate = currencyRates[currency];
+): number {
+  const planData = pricingMatrix[plan];
+  if (!planData) {
+    throw new Error(`[Pricing] Unknown plan: "${plan}"`);
+  }
 
-  let price = base * rate;
+  const rate = currencyRates[currency];
+  if (rate === undefined) {
+    throw new Error(`[Pricing] Unknown currency: "${currency}"`);
+  }
+
+  let price = planData.base * rate;
 
   if (billing === "annual") {
     price = price * 12 * 0.8; // 20% discount
@@ -110,7 +123,9 @@ export default function Pricing() {
               {currency === "INR" && "₹"}
               {currency === "USD" && "$"}
               {currency === "EUR" && "€"}
-              {calculatePrice(plan.key as any, currency, billing)}
+              {isPlanKey(plan.key)
+              ? calculatePrice(plan.key, currency, billing)
+              : "--"}
             </div>
 
             <p className="text-[var(--muted)] text-sm mt-1">

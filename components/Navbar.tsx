@@ -4,21 +4,46 @@ import { useEffect, useState } from "react";
 
 type Theme = "light" | "dark";
 
+const VALID_THEMES: ReadonlySet<string> = new Set<string>(["light", "dark"]);
+
+function isValidTheme(value: unknown): value is Theme {
+  return typeof value === "string" && VALID_THEMES.has(value);
+}
+
+function getStoredTheme(): Theme {
+  if (typeof window === "undefined") {
+    return "dark";
+  }
+  try {
+    const stored = window.localStorage.getItem("theme");
+    if (isValidTheme(stored)) {
+      return stored;
+    }
+  } catch (error) {
+    console.error("[Navbar] Failed to read theme from localStorage:", error);
+  }
+  return "dark";
+}
+
+function persistTheme(theme: Theme): void {
+  try {
+    window.localStorage.setItem("theme", theme);
+  } catch (error) {
+    console.error("[Navbar] Failed to save theme to localStorage:", error);
+  }
+}
+
 export default function Navbar() {
-  const [theme, setTheme] = useState<Theme>("dark");
+  const [theme, setTheme] = useState<Theme>(getStoredTheme);
 
   useEffect(() => {
-    const stored = window.localStorage.getItem("theme") as Theme | null;
-    const preferred: Theme = stored ?? "dark";
-
-    setTheme(preferred);
-    document.documentElement.dataset.theme = preferred;
-  }, []);
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
 
   const toggleTheme = () => {
     const nextTheme: Theme = theme === "dark" ? "light" : "dark";
     setTheme(nextTheme);
-    window.localStorage.setItem("theme", nextTheme);
+    persistTheme(nextTheme);
     document.documentElement.dataset.theme = nextTheme;
   };
 
