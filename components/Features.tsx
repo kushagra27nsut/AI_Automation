@@ -1,6 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useMediaQuery } from "@/lib/useMediaQuery";
+import SectionWrapper from "@/components/ui/SectionWrapper";
+import SectionHeader from "@/components/ui/SectionHeader";
 
 const FEATURES = [
   {
@@ -23,32 +26,14 @@ const FEATURES = [
 
 export default function Features() {
   const [active, setActive] = useState(0);
-  const [isMobile, setIsMobile] = useState(false);
-
-  // Responsive detection (safe + lightweight)
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 768px)");
-
-    const handler = () => setIsMobile(mq.matches);
-
-    handler();
-    mq.addEventListener("change", handler);
-
-    return () => mq.removeEventListener("change", handler);
-  }, []);
+  const isMobile = useMediaQuery("(max-width: 768px)");
 
   return (
-    <section id="features" className="w-full py-20 px-6 bg-[var(--background)] text-[var(--foreground)] transition-colors duration-200">
-      
-      {/* Header */}
-      <div className="text-center max-w-2xl mx-auto mb-12 animate-fade-up">
-        <h2 className="text-3xl md:text-4xl font-semibold">
-          Powerful Features
-        </h2>
-        <p className="text-[var(--muted)] mt-3">
-          Modular AI system designed for scale and performance.
-        </p>
-      </div>
+    <SectionWrapper id="features">
+      <SectionHeader
+        title="Powerful Features"
+        subtitle="Modular AI system designed for scale and performance."
+      />
 
       {/* DESKTOP BENTO GRID */}
       {!isMobile && (
@@ -99,6 +84,6 @@ export default function Features() {
           ))}
         </div>
       )}
-    </section>
+    </SectionWrapper>
   );
 }

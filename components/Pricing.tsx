@@ -1,6 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import SectionWrapper from "@/components/ui/SectionWrapper";
+import SectionHeader from "@/components/ui/SectionHeader";
+import ToggleGroup from "@/components/ui/ToggleGroup";
+import Button from "@/components/ui/Button";
 
 const pricingMatrix = {
   basic: { base: 10 },
@@ -20,6 +24,12 @@ const billingModes = ["monthly", "annual"] as const;
 type Currency = (typeof currencies)[number];
 type Billing = (typeof billingModes)[number];
 
+const currencySymbols: Record<Currency, string> = {
+  INR: "₹",
+  USD: "$",
+  EUR: "€",
+};
+
 function calculatePrice(
   plan: keyof typeof pricingMatrix,
   currency: Currency,
@@ -31,11 +41,16 @@ function calculatePrice(
   let price = base * rate;
 
   if (billing === "annual") {
-    price = price * 12 * 0.8; // 20% discount
+    price = price * 12 * 0.8;
   }
 
   return Math.round(price);
 }
+
+const billingLabels: Record<Billing, string> = {
+  monthly: "Monthly",
+  annual: "Annual (-20%)",
+};
 
 export default function Pricing() {
   const [currency, setCurrency] = useState<Currency>("USD");
@@ -51,50 +66,28 @@ export default function Pricing() {
   );
 
   return (
-    <section id="pricing" className="w-full py-20 px-6 bg-[var(--background)] text-[var(--foreground)] transition-colors duration-200">
-      {/* Header */}
-      <div className="text-center max-w-3xl mx-auto mb-12 animate-fade-up">
-        <h2 className="text-4xl font-semibold">Flexible Pricing for Every Scale</h2>
-        <p className="text-[var(--muted)] mt-3">
-          Dynamically priced AI infrastructure across regions and billing cycles.
-        </p>
-      </div>
+    <SectionWrapper id="pricing">
+      <SectionHeader
+        title="Flexible Pricing for Every Scale"
+        subtitle="Dynamically priced AI infrastructure across regions and billing cycles."
+        maxWidth="max-w-3xl"
+      />
 
       {/* Controls */}
       <div className="flex flex-col md:flex-row items-center justify-center gap-4 mb-10">
-        {/* Currency Switcher */}
-        <div className="flex gap-2 rounded-full border border-[var(--surface-border)] bg-[var(--surface)] p-1 shadow-sm">
-          {currencies.map((c) => (
-            <button
-              key={c}
-              onClick={() => setCurrency(c)}
-              className={`rounded-full px-4 py-2 text-sm font-medium transition hover:-translate-y-0.5 ${
-                currency === c
-                  ? "bg-[var(--accent)] text-[var(--ocean)] shadow-[0_10px_24px_rgba(255,201,1,0.24)]"
-                  : "text-[var(--muted)] hover:bg-[var(--surface-strong)]"
-              }`}
-            >
-              {c}
-            </button>
-          ))}
-        </div>
+        <ToggleGroup
+          options={currencies}
+          value={currency}
+          onChange={setCurrency}
+        />
 
-        {/* Billing Toggle */}
-        <div className="flex gap-2 rounded-full border border-[var(--surface-border)] bg-[var(--surface)] p-1 shadow-sm">
-          {billingModes.map((b) => (
-            <button
-              key={b}
-              onClick={() => setBilling(b)}
-              className={`rounded-full px-4 py-2 text-sm font-medium transition hover:-translate-y-0.5 ${
-                billing === b
-                  ? "bg-[var(--accent-strong)] text-white shadow-[0_10px_24px_rgba(255,153,50,0.22)]"
-                  : "text-[var(--muted)] hover:bg-[var(--surface-strong)]"
-              }`}
-            >
-              {b === "monthly" ? "Monthly" : "Annual (-20%)"}
-            </button>
-          ))}
-        </div>
+        <ToggleGroup
+          options={billingModes}
+          value={billing}
+          onChange={setBilling}
+          labelFn={(b) => billingLabels[b]}
+          activeClass="bg-[var(--accent-strong)] text-white shadow-[0_10px_24px_rgba(255,153,50,0.22)]"
+        />
       </div>
 
       {/* Pricing Cards */}
@@ -107,10 +100,8 @@ export default function Pricing() {
             <h3 className="text-xl font-semibold">{plan.name}</h3>
 
             <div className="mt-4 text-3xl font-bold">
-              {currency === "INR" && "₹"}
-              {currency === "USD" && "$"}
-              {currency === "EUR" && "€"}
-              {calculatePrice(plan.key as any, currency, billing)}
+              {currencySymbols[currency]}
+              {calculatePrice(plan.key as keyof typeof pricingMatrix, currency, billing)}
             </div>
 
             <p className="text-[var(--muted)] text-sm mt-1">
@@ -123,12 +114,12 @@ export default function Pricing() {
               ))}
             </ul>
 
-            <button className="mt-6 w-full py-2 rounded-full bg-[var(--accent)] text-[var(--ocean)] font-semibold transition hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(255,201,1,0.24)]">
+            <Button variant="primary" className="mt-6 w-full">
               Get Started
-            </button>
+            </Button>
           </div>
         ))}
       </div>
-    </section>
+    </SectionWrapper>
   );
 }
